@@ -331,3 +331,18 @@ def test_initial_balance(accounts):
     # we may have spent some, so just assert its in between those two ranges.
     acct = accounts[9]
     assert convert("10_000 ETH", int) < acct.balance <= convert("100_000 ETH", int)
+
+
+@pytest.mark.parametrize(
+    ("config_host", "expected"),
+    [
+        ("http://127.0.0.1/", "http://127.0.0.1:8545/"),
+        ("http://user:pass@localhost", "http://user:pass@localhost:8545"),
+        ("https://localhost", "https://localhost:8545"),
+        ("http://localhost:9999", "http://localhost:9999"),
+    ],
+)
+def test_uri_sets_default_port_with_url_parsing(hardhat_provider, config_host, expected, mocker):
+    hardhat_provider._host = None
+    mocker.patch.object(type(hardhat_provider), "config_host", new_callable=mocker.PropertyMock, return_value=config_host)
+    assert hardhat_provider.uri == expected

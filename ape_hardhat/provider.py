@@ -429,9 +429,9 @@ class HardhatProvider(SubprocessProvider, Web3Provider, TestProviderAPI):
             else:
                 self._host = config_host
             if "127.0.0.1" in config_host or "localhost" in config_host:
-                host_without_http = self._host[7:]
-                if ":" not in host_without_http:
-                    self._host = f"{self._host}:{DEFAULT_PORT}"
+                parsed = URL(self._host)
+                if parsed.explicit_port is None:
+                    self._host = str(parsed.with_port(DEFAULT_PORT))
         else:
             self._host = f"http://127.0.0.1:{DEFAULT_PORT}"
 
